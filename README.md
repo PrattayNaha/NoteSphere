@@ -1,11 +1,11 @@
-# Note Sphere
+# 📋Note Sphere
 
 A modern, multi-purpose note-taking and productivity web app built with Django.  
 Note Sphere lets you create, organize, and manage notes with cover photos, rich text editing, and multiple page types (To-Do, Project Planner, Journal, Reading List, Job Applications Tracker).
 
 ---
 
-## Features
+## 🕹Features
 
 - **User Authentication:** Sign up, log in, and manage your profile.
 - **Rich Text Notes:** Write notes with formatting using CKEditor 5.
@@ -21,7 +21,8 @@ Note Sphere lets you create, organize, and manage notes with cover photos, rich 
 
 ## Screenshots
 
-![Note Sphere Screenshot](static/screenshots/notesphere_main.png)
+<img width="1366" height="681" alt="image" src="https://github.com/user-attachments/assets/8445180c-5aa4-4a33-96a9-cddd98818d98" />
+
 
 ---
 
