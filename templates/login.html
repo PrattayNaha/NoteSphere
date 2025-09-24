@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | NoteSphere</title>
+    <link rel="stylesheet" href="{% static 'auth.css' %}">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <h2 class="antitle">Your Daily Task Manager</h2>
+            <h2 class="title">Log in to your NoteSphere account</h2>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    {{ form.email }}
+                </div>
+                <div class="form-group">
+                    {{ form.password }}
+                </div>
+                
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+
+                <button type="submit" class="btn">Login</button>
+            </form>
+
+
+            <p class="signup-text">
+                Don’t have an account?
+                <a href="{% url 'signup' %}">Sign up</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

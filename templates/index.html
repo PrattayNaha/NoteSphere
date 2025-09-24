@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Note Sphere</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">N</div>
+        <div class="workspace">
+          <div class="workspace-title">{{ request.user.profile.profile_name }}</div>
+        </div>
+      </div>
+
+      <div class="page-list">
+        <a href="{% url 'index' request.user.username %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/home.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Home</span>
+          </div>
+        </a>
+        <a href="{% url 'note_form' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/edit.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Notes</span>
+          </div>
+        </a>
+        {% comment %} <details class="search-dropdown">
+            <summary class="page-item">
+                <div class="page-pill">
+                    <div class="icon">
+                        <img src="{% static 'icon/search.png' %}" width="17" height="17">
+                    </div>
+                </div>
+                <div class="page-meta">
+                    <span class="page-title">Search</span>
+                </div>
+            </summary>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search...">
+            </div>
+        </details> {% endcomment %}
+        <div class="muted">Private</div>
+        <a href="{% url 'note_list_by_type' page_type='todo' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/list.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">To-Do List</span>
+          </div>
+        </a>
+
+        <a href="{% url 'note_list_by_type' page_type='project' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/checklist.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Project Planner</span>
+          </div>
+        </a>
+
+        <a href="{% url 'note_list_by_type' page_type='journal' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/book.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Journal</span>
+          </div>
+        </a>
+
+        <a href="{% url 'note_list_by_type' page_type='reading' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/booklist.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Reading List</span>
+          </div>
+        </a>
+
+        <a href="{% url 'note_list_by_type' page_type='job' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/resume.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Job Applications Tracker</span>
+          </div>
+        </a>
+
+      <a href="{% url 'logout' %}" class="newfooter" style="text-decoration: none">
+        Logout
+      </a>
+    </aside>
+
+
+    <main>
+      <header class="header">
+        <div>
+          {%  if request.user.is_authenticated %}
+          <h1 class="page-name">Welcome {{ request.user.profile.profile_name }}</h1>
+          {% endif %}
+        </div>
+      </header>
+      <div class="muted-h">🕜 Recently visited</div>
+      <div class="notes-grid">
+        {% for note in recent_notes %}
+          <div class="note-card">
+            <a href="{% url 'note_edit' note.id %}" style="text-decoration: none; color: inherit;">
+              <div class="note-title">{{ note.title|truncatechars:25 }}</div>
+              <div class="note-date">{{ note.created_at|date:"M d, Y h:i A" }}</div>
+              <div class="note-date">{{ note.get_page_type_display_name }}</div>
+            </a>
+          </div>
+        {% empty %}
+          <p>No recent notes.</p>
+        {% endfor %}
+      </div>
+    </main>
+  </div>
+</body>
+</html>
+
+<style>
+  .notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.note-card {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  transition: 0.2s;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.note-card:hover {
+  transform: translateY(-3px);
+  background: #2d2d2dff;
+  color: white;
+}
+
+.note-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.note-date {
+  font-size: 12px;
+  color: #888;
+}
+</style>

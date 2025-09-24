@@ -1,0 +1,328 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Note | Note Sphere</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'note.css' %}">
+  {{ form.media }}
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">N</div>
+        <div class="workspace">
+          <div class="workspace-title">{{ request.user.profile.profile_name }}</div>
+        </div>
+      </div>
+
+      <div class="page-list">
+        <a href="{% url 'index' request.user.username %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/home.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Home</span>
+          </div>
+        </a>
+        <a href="{% url 'note_form' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/edit.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Notes</span>
+          </div>
+        </a>
+        {% comment %} <details class="search-dropdown">
+            <summary class="page-item">
+                <div class="page-pill">
+                    <div class="icon">
+                        <img src="{% static 'icon/search.png' %}" width="17" height="17">
+                    </div>
+                </div>
+                <div class="page-meta">
+                    <span class="page-title">Search</span>
+                </div>
+            </summary>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search...">
+            </div>
+        </details> {% endcomment %}
+        <div class="muted">Private</div>
+        <a href="{% url 'note_list_by_type' page_type='todo' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/list.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">To-Do List</span>
+          </div>
+        </a>
+
+        <a href="{% url 'note_list_by_type' page_type='project' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/checklist.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Project Planner</span>
+          </div>
+        </a>
+
+        <a href="{% url 'note_list_by_type' page_type='journal' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/book.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Journal</span>
+          </div>
+        </a>
+
+        <a href="{% url 'note_list_by_type' page_type='reading' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/booklist.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Reading List</span>
+          </div>
+        </a>
+
+        <a href="{% url 'note_list_by_type' page_type='job' %}" class="page-item" style="text-decoration: none; color: inherit;">
+          <div class="page-pill">
+            <div class="icon">
+              <img src="{% static 'icon/resume.png' %}" width="17" height="17">
+            </div>
+          </div>
+          <div class="page-meta">
+            <span class="page-title">Job Applications Tracker</span>
+          </div>
+        </a>
+      <div class="newfooter">
+        <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;">Logout</a>
+      </div>
+    </aside>
+
+    <main>
+      <header class="header">
+        <div>
+          {% if request.user.is_authenticated %}
+          <h1 class="page-name">Create New Note</h1>
+          {% endif %}
+        </div>
+      </header>
+      <!-- Note Form Section -->
+      <div class="note-form-container">
+        <!-- Page type selector -->
+        <div class="form-header">
+          <div class="page-type-selector">
+            <span class="page-type-label">Page Type:</span>
+            <select class="page-type-dropdown" id="pageType" name="page_type">
+              <option value="todo" {% if form.instance.page_type == "todo" %}selected{% endif %}>To-Do List</option>
+              <option value="project" {% if form.instance.page_type == "project" %}selected{% endif %}>Project Planner</option>
+              <option value="journal" {% if form.instance.page_type == "journal" %}selected{% endif %}>Journal</option>
+              <option value="reading" {% if form.instance.page_type == "reading" %}selected{% endif %}>Reading List</option>
+              <option value="job" {% if form.instance.page_type == "job" %}selected{% endif %}>Job Applications Tracker</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Note form -->
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="cover-container">
+            <div class="cover-space{% if form.instance.cover_photo %} has-image{% endif %}" id="coverSpace">
+              
+              <!-- Placeholder shown only if no image -->
+              {% if not form.instance.cover_photo %}
+                <div class="cover-placeholder">
+                  <i class="fas fa-camera"></i>
+                  <span>Add Cover Photo</span>
+                </div>
+              {% endif %}
+
+              <!-- Preview image (only visible if exists) -->
+              <img id="coverPreview" 
+                  class="cover-preview" 
+                  alt="Cover preview"
+                  {% if form.instance.cover_photo %}
+                    src="{{ form.instance.cover_photo.url }}"
+                    style="display:block;"
+                  {% else %}
+                    style="display:none;"
+                  {% endif %}>
+
+              <div class="cover-overlay"></div>
+
+              <!-- Controls -->
+              <div class="cover-controls">
+                <button type="button" class="cover-btn choose" id="chooseCoverBtn">
+                  <i class="fas fa-image"></i> Choose image
+                </button>
+
+                {% if form.instance.cover_photo %}
+                  <button type="button" class="cover-btn remove" id="removeCoverBtn">
+                    <i class="fas fa-trash"></i> Remove cover
+                  </button>
+                  <input type="hidden" name="remove_cover" id="removeCoverFlag" value="">
+                {% endif %}
+              </div>
+
+              <!-- File input -->
+              <input type="file" 
+                    id="coverPhotoInput" 
+                    name="cover_photo" 
+                    accept="image/*" 
+                    class="cover-input" 
+                    style="display:none;">
+            </div>
+          </div>
+
+
+          <input type="text" name="title" class="note-title" placeholder="New page"
+                 value="{{ form.title.value|default_if_none:'' }}">
+
+          <input type="hidden" name="page_type" id="hiddenPageType" value="{{ form.instance.page_type|default:'todo' }}">
+
+
+          <div class="editor-container">
+            <!-- Floating + button -->
+            <button type="button" class="add-block-btn" id="addBlockBtn">
+              <i class="fas fa-plus"></i>
+            </button>
+
+            <!-- CKEditor field -->
+            {{ form.content }}
+          </div>
+
+          <div class="form-actions">
+            <a href="{% url 'index' request.user.username %}" class="btn btn-cancel">Cancel</a>
+            <button type="submit" class="btn btn-save">Save</button>
+            <button type="submit" name="delete" class="btn btn-delete">Delete</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  {% csrf_token %}
+  <script>
+    // Toggle CKEditor toolbar with + button
+    document.addEventListener('DOMContentLoaded', () => {
+      const addBlockBtn = document.getElementById('addBlockBtn');
+      const hiddenField = document.getElementById("hiddenPageType");
+      const dropdown = document.getElementById("pageType"); // <-- select the dropdown
+
+    // Update hidden field when user changes the select
+      dropdown.addEventListener("change", () => {
+          hiddenField.value = dropdown.value;
+      });
+
+      addBlockBtn.addEventListener('click', () => {
+        const toolbar = document.querySelector('.ck-toolbar');
+        if (toolbar) {
+          toolbar.style.display =
+            toolbar.style.display === 'none' || toolbar.style.display === '' ? 'flex' : 'none';
+        }
+      });
+
+      // Hide toolbar initially
+      const toolbar = document.querySelector('.ck-toolbar');
+      if (toolbar) {
+        toolbar.style.display = 'none';
+      }
+    });
+    ClassicEditor
+    .create(document.querySelector('#id_content'), {
+        simpleUpload: {
+            uploadUrl: "ckeditor5_image_upload",  // your upload URL
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        }
+    })
+    .catch(error => {
+        console.error(error);
+    });
+    // Initialize CKEditor
+    ClassicEditor
+    .create(document.querySelector('#id_content'), {
+        simpleUpload: {
+            uploadUrl: "/ckeditor5/image_upload/",
+            headers: {
+                'X-CSRFToken': '{{csrftoken}}'
+            }
+        }
+    })
+    
+    // Cover photo functionality
+    document.addEventListener('DOMContentLoaded', () => {
+      const coverSpace = document.getElementById('coverSpace');
+      const coverPreview = document.getElementById('coverPreview');
+      const chooseCoverBtn = document.getElementById('chooseCoverBtn');
+      const removeCoverBtn = document.getElementById('removeCoverBtn');
+      const coverPhotoInput = document.getElementById('coverPhotoInput');
+      const removeCoverFlag = document.getElementById('removeCoverFlag'); // hidden input
+
+      // Open file dialog when "Choose image" is clicked
+      chooseCoverBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        coverPhotoInput.click();
+      });
+
+      // Handle file selection
+      coverPhotoInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) {
+          const reader = new FileReader();
+
+          reader.onload = function (e) {
+            // Show the preview image
+            coverPreview.src = e.target.result;
+            coverPreview.style.display = 'block';
+
+            // Add class to indicate we have an image
+            coverSpace.classList.add('has-image');
+
+            // Reset remove flag
+            if (removeCoverFlag) removeCoverFlag.value = '';
+          };
+
+          reader.readAsDataURL(this.files[0]);
+        }
+      });
+
+      // Remove cover image
+      if (removeCoverBtn) {
+        removeCoverBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+
+          // Reset the file input
+          coverPhotoInput.value = '';
+
+          // Hide the preview and reset classes
+          coverPreview.src = '';
+          coverPreview.style.display = 'none';
+          coverSpace.classList.remove('has-image');
+
+          // Mark remove flag for Django
+          if (removeCoverFlag) removeCoverFlag.value = '1';
+        });
+      }
+    });
+
+  </script>
+</body>
+</html>
